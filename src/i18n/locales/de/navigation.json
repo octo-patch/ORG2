@@ -401,6 +401,14 @@
       "backendError": "The session history was copied, but the runnable fork could not be registered. Retry.",
       "parentOpenUnavailable": "The source session could not be opened from this fork.",
       "replayError": "Full replay is not available for this session. Ask the owner to share the replay, then retry."
+    },
+    "continueCli": {
+      "headerButton": "In {{agent}} fortsetzen",
+      "headerTooltip": "Diese Sitzung in einem Terminal-Tab mit {{agent}} wieder öffnen ({{command}})",
+      "notInstalled": "{{agent}} ist auf diesem Rechner nicht installiert",
+      "missingWorkspace": "Der ursprüngliche Ordner der Sitzung fehlt — {{agent}} kann sie nur von dort fortsetzen",
+      "sourceMissing": "Die ursprünglichen Sitzungsdaten sind nicht mehr auf der Festplatte",
+      "launchFailed": "{{agent}}-Terminal konnte nicht geöffnet werden"
     }
   },
   "cloud": {
