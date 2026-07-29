@@ -15,6 +15,8 @@ export const IMPORTED_HISTORY_SOURCE_IDS = [
   "mimo_code",
   "omp",
   "qoder_cli",
+  "copilot",
+  "kimi",
 ] as const;
 
 export type ImportedHistorySourceId =

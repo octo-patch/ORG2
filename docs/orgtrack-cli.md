@@ -55,6 +55,11 @@ owns it, sharing the desktop app's "Continue in CLI" plumbing
 - `ompapp-<stem>` → `omp --session <transcript-path>` — oh-my-pi resolves
   bare ids against the *current project's* session dir, so the plan
   addresses the session file by absolute path instead (works from anywhere).
+- `copilotapp-<uuid>` → `copilot --resume=<uuid>` (attached form — the flag
+  takes an optional value, so a detached id would parse as a prompt; Copilot
+  itself prints this exact command after every run).
+- `kimiapp-<id>` → `kimi --session <id>`, executed from the recorded
+  workspace (Kimi buckets sessions per working directory).
 
 Only that session's provider is scanned. By default the process execs the
 CLI (the TUI takes over the terminal); `--print` emits the
@@ -66,6 +71,31 @@ Not resumable, and why: `cursor_ide` (composer ids share no space with
 `zcode` / `qoder_cli` / `workbuddy` (their CLIs likely resume — OpenCode
 fork / documented `/resume` / Claude Code fork — but no binary was present
 to verify the exact flag shape; extend `cli_resume` once one is).
+
+### Importer notes: copilot / kimi / antigravity (2026-07-29)
+
+- **copilot** — GitHub Copilot CLI 1.x stores one
+  `~/.copilot/session-state/<uuid>/` per session (`events.jsonl` event
+  stream + `workspace.yaml` sidecar), with repository/branch and
+  per-request token usage (cache + reasoning split) in the sibling
+  `session-store.db`. The reader treats the db as best-effort enrichment.
+  The metadata-only `data.db` (Projects/Workspaces surface) records
+  nothing for `-p`/interactive runs — sessions live in session-state.
+- **kimi** — Kimi Code CLI stores `$KIMI_CODE_HOME/sessions/
+  <wd_key>/<sessionId>/` with `state.json` + `agents/main/wire.jsonl`, a
+  persisted op journal (`{"type":…, …payload, "time":…}` after a metadata
+  first line). Format pinned against the upstream source
+  (MoonshotAI/kimi-code, wire protocol 1.5): transcript from
+  `context.append_message`, cache-aware usage from `usage.record`, cwd
+  from `config.update`. No local sessions existed on this machine (CLI
+  not logged in), so the parser is fixture-tested against upstream types
+  rather than live data.
+- **antigravity** — the `agy` CLI keeps `~/.gemini/antigravity-cli/`
+  (`conversations/` + `conversation_summaries.db`), and resumes via
+  `agy --conversation <id>`, but both stores were empty here and seeding
+  requires a Google login (interactive OAuth, 60s window) — the
+  conversation file format is unknown until then. Importer deferred; the
+  summaries-db schema is recorded in the PR for when auth is available.
 
 ## Why a Rust binary (not the TS stub)
 

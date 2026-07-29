@@ -55,6 +55,8 @@ enum ImportedHistoryLoader {
     MimoCode,
     Omp,
     QoderCli,
+    Copilot,
+    Kimi,
 }
 
 fn imported_history_loader(session_id: &str) -> Option<ImportedHistoryLoader> {
@@ -88,6 +90,10 @@ fn imported_history_loader(session_id: &str) -> Option<ImportedHistoryLoader> {
         Some(ImportedHistoryLoader::Omp)
     } else if session_id.starts_with(super::qoder_cli::history::QODER_CLI_SESSION_PREFIX) {
         Some(ImportedHistoryLoader::QoderCli)
+    } else if session_id.starts_with(super::copilot::SESSION_PREFIX) {
+        Some(ImportedHistoryLoader::Copilot)
+    } else if session_id.starts_with(super::kimi::SESSION_PREFIX) {
+        Some(ImportedHistoryLoader::Kimi)
     } else {
         None
     }
@@ -151,6 +157,12 @@ pub fn load_activity_chunks_for_session(
         }
         Some(ImportedHistoryLoader::QoderCli) => {
             super::qoder_cli::history::load_qoder_cli_history_for_session(conn, session_id)?
+        }
+        Some(ImportedHistoryLoader::Copilot) => {
+            super::copilot::history::load_copilot_history_for_session(conn, session_id)?
+        }
+        Some(ImportedHistoryLoader::Kimi) => {
+            super::kimi::history::load_kimi_history_for_session(conn, session_id)?
         }
         None => return Ok(None),
     };

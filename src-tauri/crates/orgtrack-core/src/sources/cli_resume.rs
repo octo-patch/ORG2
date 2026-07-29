@@ -28,8 +28,8 @@ use super::imported_history::cache::{
     query_cached_session_by_session_id_from_conn, ImportedHistoryCachedSession,
 };
 use super::imported_history::metadata::{
-    SOURCE_CLAUDE_CODE, SOURCE_CLINE, SOURCE_CODEX_APP, SOURCE_CURSOR_CLI, SOURCE_MIMO_CODE,
-    SOURCE_OMP, SOURCE_OPENCODE,
+    SOURCE_CLAUDE_CODE, SOURCE_CLINE, SOURCE_CODEX_APP, SOURCE_COPILOT, SOURCE_CURSOR_CLI,
+    SOURCE_KIMI, SOURCE_MIMO_CODE, SOURCE_OMP, SOURCE_OPENCODE,
 };
 
 /// How to hand an imported external session back to the CLI that owns it.
@@ -197,6 +197,41 @@ pub fn cli_resume_plan(
                 native_session_id: source_session_id.to_string(),
                 cwd,
                 requires_cwd: false,
+            })
+        }
+        // Copilot CLI resumes globally by id (it prints this exact command
+        // itself after every run). `--resume` takes an OPTIONAL value, so
+        // the id must be attached with `=` — a detached argument would be
+        // parsed as a prompt.
+        SOURCE_COPILOT => {
+            if !is_uuid_like(source_session_id) {
+                return None;
+            }
+            Some(CliResumePlan {
+                source: SOURCE_COPILOT,
+                cli_agent_type: "copilot",
+                default_binary: "copilot",
+                resume_args: vec![format!("--resume={source_session_id}")],
+                native_session_id: source_session_id.to_string(),
+                cwd,
+                requires_cwd: false,
+            })
+        }
+        // Kimi Code buckets sessions by working directory
+        // (`sessions/wd_<slug>_<hash>/…`) and its session picker is
+        // cwd-scoped, so resume runs from the recorded workspace.
+        SOURCE_KIMI => {
+            if !is_plain_session_token(source_session_id) {
+                return None;
+            }
+            Some(CliResumePlan {
+                source: SOURCE_KIMI,
+                cli_agent_type: "kimi_cli",
+                default_binary: "kimi",
+                resume_args: vec!["--session".to_string(), source_session_id.to_string()],
+                native_session_id: source_session_id.to_string(),
+                cwd,
+                requires_cwd: true,
             })
         }
         // oh-my-pi (pi family) looks bare ids up in the *current project's*
@@ -369,6 +404,27 @@ mod tests {
         assert_eq!(plan.default_binary, "cline");
         assert_eq!(plan.resume_args, vec!["--id", "1784035830913_lu2zm"]);
         assert!(!plan.requires_cwd);
+    }
+
+    #[test]
+    fn copilot_plan_attaches_the_id_to_the_optional_value_flag() {
+        let plan = cli_resume_plan(SOURCE_COPILOT, UUID, Some("/tmp/project"), None).expect("plan");
+        assert_eq!(plan.cli_agent_type, "copilot");
+        assert_eq!(plan.resume_args, vec![format!("--resume={UUID}")]);
+        assert!(!plan.requires_cwd);
+        // The attached form must survive display quoting untouched.
+        assert_eq!(plan.display_command(), format!("copilot --resume={UUID}"));
+        assert!(cli_resume_plan(SOURCE_COPILOT, "not-a-uuid", None, None).is_none());
+    }
+
+    #[test]
+    fn kimi_plan_uses_session_flag_and_requires_cwd() {
+        let plan = cli_resume_plan(SOURCE_KIMI, "abc12345", Some("/tmp/project"), None).expect("plan");
+        assert_eq!(plan.cli_agent_type, "kimi_cli");
+        assert_eq!(plan.default_binary, "kimi");
+        assert_eq!(plan.resume_args, vec!["--session", "abc12345"]);
+        assert!(plan.requires_cwd);
+        assert!(cli_resume_plan(SOURCE_KIMI, "has space", None, None).is_none());
     }
 
     #[test]

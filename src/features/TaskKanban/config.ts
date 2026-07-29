@@ -82,6 +82,8 @@ export const KANBAN_AGENT_TYPE_FILTER = {
   MIMO_CODE_APP: "mimo_code_app",
   OMP_APP: "omp_app",
   QODER_CLI_APP: "qoder_cli_app",
+  COPILOT_APP: "copilot_app",
+  KIMI_APP: "kimi_app",
 } as const;
 
 export type KanbanBuiltInAgentTypeFilter =
@@ -107,6 +109,8 @@ export const EXTERNAL_HISTORY_FILTER_BY_SOURCE: Record<
   mimo_code: KANBAN_AGENT_TYPE_FILTER.MIMO_CODE_APP,
   omp: KANBAN_AGENT_TYPE_FILTER.OMP_APP,
   qoder_cli: KANBAN_AGENT_TYPE_FILTER.QODER_CLI_APP,
+  copilot: KANBAN_AGENT_TYPE_FILTER.COPILOT_APP,
+  kimi: KANBAN_AGENT_TYPE_FILTER.KIMI_APP,
 };
 
 /** Widened column id used inside Agent Kanban only. */

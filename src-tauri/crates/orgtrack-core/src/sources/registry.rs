@@ -29,8 +29,8 @@ use rusqlite::Connection;
 
 use super::imported_history::{metadata, ImportedHistorySessionPage, ImportedHistorySessionRow};
 use super::{
-    claude_code, cline, codex, cursor_cli, cursor_ide, mimo_code, omp, opencode, qoder, qoder_cli,
-    trae, warp, windsurf, workbuddy, zcode,
+    claude_code, cline, codex, copilot, cursor_cli, cursor_ide, kimi, mimo_code, omp, opencode,
+    qoder, qoder_cli, trae, warp, windsurf, workbuddy, zcode,
 };
 
 /// Signature every provider's paginated session loader shares. The `&mut
@@ -96,6 +96,16 @@ static REGISTERED: &[RegisteredSource] = &[
         id: metadata::SOURCE_CLINE,
         label: "Cline",
         scan: cline::history::list_cline_history_sessions_paginated,
+    },
+    RegisteredSource {
+        id: metadata::SOURCE_COPILOT,
+        label: "Copilot CLI",
+        scan: copilot::history::list_copilot_history_sessions_paginated,
+    },
+    RegisteredSource {
+        id: metadata::SOURCE_KIMI,
+        label: "Kimi Code",
+        scan: kimi::history::list_kimi_history_sessions_paginated,
     },
     RegisteredSource {
         id: metadata::SOURCE_WINDSURF,

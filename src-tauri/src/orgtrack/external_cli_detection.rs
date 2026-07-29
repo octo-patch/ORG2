@@ -316,8 +316,10 @@ pub const EXTERNAL_CLI_SOURCES: &[ExternalCliSourceSpec] = &[
         &[],
         "kimi",
         "kimi",
-        false,
-        &[".kimi"],
+        // Session history under ~/.kimi-code/sessions is now
+        // parsed by `orgtrack_core::sources::kimi`.
+        true,
+        &[".kimi-code"],
     ),
     source(
         "mistral_vibe",
@@ -371,7 +373,9 @@ pub const EXTERNAL_CLI_SOURCES: &[ExternalCliSourceSpec] = &[
         &[],
         "copilot",
         "copilot",
-        false,
+        // Session history under ~/.copilot/session-state is now
+        // parsed by `orgtrack_core::sources::copilot`.
+        true,
         &[".copilot"],
     ),
     source(

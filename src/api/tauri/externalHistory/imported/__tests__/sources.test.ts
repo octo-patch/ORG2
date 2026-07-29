@@ -77,6 +77,8 @@ describe("imported history source registry", () => {
       "mimo_code",
       "omp",
       "qoder_cli",
+      "copilot",
+      "kimi",
     ]);
     expect(
       IMPORTED_HISTORY_SOURCES.map((source) => source.listCategory)
@@ -96,6 +98,8 @@ describe("imported history source registry", () => {
       "external_history:mimo_code",
       "external_history:omp",
       "external_history:qoder_cli",
+      "external_history:copilot",
+      "external_history:kimi",
     ]);
     for (const source of IMPORTED_HISTORY_SOURCES) {
       expect(source.loadPreviewChunks).toBeTypeOf("function");
