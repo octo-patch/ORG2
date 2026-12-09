@@ -91,19 +91,19 @@ pub(super) fn prepare_request(
         max_tokens,
         temperature,
     );
-    // Flash always thinks; it accepts adaptive thinking and five effort levels.
+    // M4 and M3.1 Flash accept adaptive thinking and five effort levels.
     // Old `-none` selections retain the model's default instead of sending an
     // unsupported disabled/none request. M3 keeps its protocol-native default.
-    let minimax_flash = client.provider_spec.name
+    let minimax_adaptive = client.provider_spec.name
         == crate::providers::registry::provider_id::MINIMAX
-        && resolved_model.eq_ignore_ascii_case("MiniMax-M3.1-Flash");
-    let thinking = if minimax_flash {
+        && crate::providers::thinking_mode::requires_minimax_adaptive_thinking(&resolved_model);
+    let thinking = if minimax_adaptive {
         Some(json!({ "type": "adaptive" }))
     } else {
         outcome.thinking
     };
-    let effort = if minimax_flash {
-        Some(crate::providers::thinking_mode::minimax_flash_effort(parsed.level).to_string())
+    let effort = if minimax_adaptive {
+        Some(crate::providers::thinking_mode::minimax_adaptive_effort(parsed.level).to_string())
     } else {
         outcome.effort
     };

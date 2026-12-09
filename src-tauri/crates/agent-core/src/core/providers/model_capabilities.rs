@@ -730,12 +730,11 @@ fn resolve_from_family_table(model: &str) -> ModelCapabilities {
     let base_model = parse_model_variant_id(model).base_model;
     // Direct IDs only: gateway routes (including :free / -free) must use
     // their own reported limits instead of inheriting direct API metadata.
-    if base_model.eq_ignore_ascii_case("MiniMax-M3.1-Flash")
-        || base_model.eq_ignore_ascii_case("MiniMax-M3")
-    {
+    let adaptive = super::thinking_mode::requires_minimax_adaptive_thinking(&base_model);
+    if adaptive || base_model.eq_ignore_ascii_case("MiniMax-M3") {
         return ModelCapabilities {
             context_window: 1_000_000,
-            thinking: if base_model.eq_ignore_ascii_case("MiniMax-M3.1-Flash") {
+            thinking: if adaptive {
                 ThinkingSupport::AlwaysOn
             } else {
                 ThinkingSupport::Optional

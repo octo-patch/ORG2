@@ -225,6 +225,9 @@ fn minimax_direct_context_does_not_override_gateway_contracts() {
     let flash = resolve("MiniMax-M3.1-Flash", None);
     assert_eq!(flash.context_window, 1_000_000);
     assert_eq!(flash.thinking, ThinkingSupport::AlwaysOn);
+    let m4 = resolve("MiniMax-M4", None);
+    assert_eq!(m4.context_window, 1_000_000);
+    assert_eq!(m4.thinking, ThinkingSupport::AlwaysOn);
     assert_eq!(resolve("MiniMax-M3", None).context_window, 1_000_000);
     for gateway in ["minimax/minimax-m3.1-flash:free", "minimax-m3.1-flash-free"] {
         assert_eq!(resolve(gateway, None).context_window, 200_000);
@@ -232,11 +235,14 @@ fn minimax_direct_context_does_not_override_gateway_contracts() {
 }
 
 #[tokio::test]
-async fn minimax_flash_http_default_effort_tools_history_and_images() {
+async fn minimax_http_default_effort_tools_history_and_images() {
     tokio::time::timeout(Duration::from_secs(30), async {
         for anthropic in [false, true] {
             for stream in [false, true] {
                 for (model, effort) in [
+                    ("MiniMax-M4", "max"),
+                    ("MiniMax-M4-xhigh", "xhigh"),
+                    ("MiniMax-M4-none", "max"),
                     ("MiniMax-M3.1-Flash", "max"),
                     ("MiniMax-M3.1-Flash-low", "low"),
                     ("MiniMax-M3.1-Flash-medium", "medium"),
@@ -247,7 +253,7 @@ async fn minimax_flash_http_default_effort_tools_history_and_images() {
                     ("MiniMax-M2.7", ""),
                 ] {
                     check_transport(anthropic, stream, model, effort, true).await;
-                    if model == "MiniMax-M3.1-Flash" {
+                    if matches!(model, "MiniMax-M3.1-Flash" | "MiniMax-M4") {
                         check_transport(anthropic, stream, model, effort, false).await;
                     }
                 }

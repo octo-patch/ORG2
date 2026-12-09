@@ -1,7 +1,7 @@
 //! Canonical product-supported model catalog and completion helpers.
 
 /// Current direct MiniMax text models, in default-selection order.
-pub const MINIMAX_TEXT_MODELS: &[&str] = &["MiniMax-M3.1-Flash", "MiniMax-M3"];
+pub const MINIMAX_TEXT_MODELS: &[&str] = &["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"];
 
 /// Project discovery into the current text catalog without rewriting saved IDs.
 /// Gateways retain their own spelling and only advertise models they discovered.
@@ -27,7 +27,7 @@ pub(crate) fn current_minimax_catalog(
     for id in available.iter().chain(explicit) {
         let lower = id.to_ascii_lowercase();
         let bare = lower.strip_prefix("minimax/").unwrap_or(&lower);
-        let current_text = bare == "minimax-m3"
+        let current_text = matches!(bare, "minimax-m4" | "minimax-m3")
             || match provider {
                 "minimax_api" => bare == "minimax-m3.1-flash",
                 "openrouter_api" => bare == "minimax-m3.1-flash:free",
@@ -80,6 +80,7 @@ mod minimax_tests {
             ),
             ids(&[
                 "MiniMax-M3.1-Flash",
+                "MiniMax-M4",
                 "MiniMax-M3",
                 "speech-02-hd",
                 "MiniMax-M2.5",
@@ -127,10 +128,10 @@ mod minimax_tests {
 
     #[test]
     fn minimax_gateway_keeps_wire_ids_and_does_not_invent_models() {
-        let discovered = ids(&["other/model", "minimax/minimax-m2.7", "minimax/minimax-m3"]);
+        let discovered = ids(&["other/model", "minimax/minimax-m2.7", "minimax/minimax-m4"]);
         assert_eq!(
             current_minimax_catalog("openrouter_api", &discovered, &[]),
-            ids(&["other/model", "minimax/minimax-m3"])
+            ids(&["other/model", "minimax/minimax-m4"])
         );
         assert_eq!(
             current_minimax_catalog("custom", &discovered, &[]),

@@ -566,8 +566,12 @@ pub struct OpenAiCompatThinking {
     pub thinking: Option<Value>,
 }
 
-/// MiniMax Flash rejects `none`; unsupported saved rungs use its default max.
-pub fn minimax_flash_effort(level: Option<ReasoningLevel>) -> &'static str {
+pub(super) fn requires_minimax_adaptive_thinking(model: &str) -> bool {
+    model.eq_ignore_ascii_case("MiniMax-M4") || model.eq_ignore_ascii_case("MiniMax-M3.1-Flash")
+}
+
+/// Models with mandatory adaptive thinking reject `none` and default to max.
+pub fn minimax_adaptive_effort(level: Option<ReasoningLevel>) -> &'static str {
     match level {
         Some(ReasoningLevel::Low) => "low",
         Some(ReasoningLevel::Medium) => "medium",
@@ -586,17 +590,17 @@ pub fn resolve_openai_compat_thinking(
     } else {
         parse_model_variant(resolved_model)
     };
-    let minimax_flash = provider_name == crate::providers::registry::provider_id::MINIMAX
-        && parsed.base_model.eq_ignore_ascii_case("MiniMax-M3.1-Flash");
+    let minimax_adaptive = provider_name == crate::providers::registry::provider_id::MINIMAX
+        && requires_minimax_adaptive_thinking(&parsed.base_model);
     let mode = resolve_thinking_mode(&parsed.base_model, provider_name);
-    let reasoning_effort = if minimax_flash {
-        Some(minimax_flash_effort(parsed.level).to_string())
+    let reasoning_effort = if minimax_adaptive {
+        Some(minimax_adaptive_effort(parsed.level).to_string())
     } else if mode == ThinkingMode::OpenAiEffort {
         openai_effort(parsed.level).map(str::to_string)
     } else {
         None
     };
-    let thinking = if minimax_flash {
+    let thinking = if minimax_adaptive {
         Some(json!({ "type": "adaptive" }))
     } else if mode == ThinkingMode::ZhipuToggle {
         zhipu_thinking(parsed.level)
